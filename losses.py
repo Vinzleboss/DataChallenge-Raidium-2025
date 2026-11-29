@@ -5,6 +5,13 @@ import numpy as np
 from config import NUM_CLASSES
 from config import Y_TRAIN_CSV
 
+## Création d'une fonction qui me permettra de pondérer efficacement les zones
+## Problème : Les différentes classes n'ont pas la même taille et les grandes structures sont avantagées. Ainsi, je veux pouvoir permettre à chaque classe
+# d'avoir le même poids. Les petites structures (glandes surrénales par exemple, pancréas ...) sont plus facilement pénalisées par le dice score, je dois alors avoir une précision maximale sur ces dernières.
+# En effet, le dice score est le rapport entre 2 fois l'intersection entre pixels prédits et pixels "vrais" et la somme des pixels prédits et pixels vrais
+# Un écart entre prédiction et ground truth pour une plus petite structure sera largement plus impactante que pour une grande structure comme le foie.
+# Je vais donc faire une moyenne de la densité de pixels pour chacune de mes classes et ainsi calculer un coefficient de pondération par classe pour ma cross entropy modified qui me permettra de favoriser les petites structures sans impacter drastiquement les grosses
+
 def densite_classe(classe, mask) :
     bool_classe = (mask == classe)
     densite = bool_classe.float().mean(dim=(1,2))
@@ -26,8 +33,8 @@ for i in range(1, NUM_CLASSES+1):
 del mask_brut
 del mask_refined
 
+poids_bruts = 1/densite_classe_arr #On teste avec l'inverse au début peut-être faudra-t-il adoucir cela. Aussi peut-être faudra-t-il mettre un poids devant la dice loss pour que dice et cross entropy comptent autant
 
-poids_bruts = 1/densite_classe_arr
 
 poids_bruts = 54*poids_bruts
 poids_normalises = poids_bruts/poids_bruts.mean()
@@ -91,11 +98,4 @@ def soft_dice_loss(logits, y, A, epsilon = 1.0):
 def CE_Modified_plus_DiceLoss(logits, y, A) :
     return soft_dice_loss(logits,y,A) + cross_entropy_modified(logits,y,A)
 
-
-## Création d'une fonction qui me permettra de pondérer efficacement les zones
-## Problème : Les différentes classes n'ont pas la même taille et les grandes structures sont avantagées. Ainsi, je veux pouvoir permettre à chaque classe
-# d'avoir le même poids. Les petites structures (glandes surrénales par exemple, pancréas ...) sont plus facilement pénalisées par le dice score, je dois alors avoir une précision maximale sur ces dernières.
-# En effet, le dice score est le rapport entre 2 fois l'intersection entre pixels prédits et pixels "vrais" et la somme des pixels prédits et pixels vrais
-# Un écart entre prédiction et ground truth pour une plus petite structure sera largement plus impactante que pour une grande structure comme le foie.
-# Je vais donc faire une moyenne de la densité de pixels pour chacune de mes classes et ainsi calculer un coefficient de pondération par classe pour ma cross entropy modified qui me permettra de favoriser les petites structures sans impacter drastiquement les grosses
 

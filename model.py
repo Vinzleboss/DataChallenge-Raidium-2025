@@ -66,43 +66,70 @@ class UnetCNN(nn.Module) :
             nn.BatchNorm2d(256 #128
                            ),
             nn.ReLU(inplace=True),
-            nn.Dropout2d(p=0.5),
+        )
+        
+        self.down5 = nn.Sequential(      #Ajout d'une nouvelle couche
+            nn.Conv2d(in_channels = 256,
+                      out_channels=512,
+                      kernel_size=3, padding=1, stride=1),
+            nn.BatchNorm2d(512
+                           ),
+            nn.ReLU(inplace=True),
+            nn.Conv2d(in_channels=512,
+                      out_channels=512,
+                      kernel_size=3, padding=1, stride=1),
+            nn.BatchNorm2d(512),
+            nn.ReLU(inplace=True),
         )
 
         self.up1 = nn.Sequential(
-            nn.Conv2d(in_channels=384 #192
-                      , out_channels = 128 #64
+            nn.Conv2d(in_channels=768 #192
+                      , out_channels = 256 #64
                       , kernel_size=3, padding=1, stride=1),
-            nn.BatchNorm2d(128 #64
+            nn.BatchNorm2d(256 #64
                            ),
             nn.ReLU(inplace=True),
-            nn.Conv2d(in_channels=128 #64
-                      , out_channels=128 #64
+            nn.Conv2d(in_channels=256 #64
+                      , out_channels=256 #64
                       , kernel_size=3, padding=1, stride=1),
-            nn.BatchNorm2d(128 #64
+            nn.BatchNorm2d(256 #64
                            ),
             nn.ReLU(inplace=True),
-            nn.Dropout2d(0.15),
 
         )
 
         self.up2 = nn.Sequential(
-            nn.Conv2d(in_channels=192 #96
-                      , out_channels= 64 #32
+            nn.Conv2d(in_channels=384 #96
+                      , out_channels= 128 #32
                       , kernel_size = 3, padding=1, stride=1),
-            nn.BatchNorm2d(64 #32
+            nn.BatchNorm2d(128 #32
                            ),
             nn.ReLU(inplace=True),
-            nn.Conv2d(in_channels=64 #32
-                      , out_channels=64 #32
+            nn.Conv2d(in_channels=128 #32
+                      , out_channels=128 #32
                       , kernel_size=3, padding=1, stride=1),
-            nn.BatchNorm2d(64 #32
+            nn.BatchNorm2d(128 #32
                            ),
             nn.ReLU(inplace=True),
 
         )
 
         self.up3 = nn.Sequential(
+            nn.Conv2d(in_channels=192 #48
+                      , out_channels=64 #16
+                      , kernel_size=3, padding=1, stride=1),
+            nn.BatchNorm2d(64 #16
+                           ),
+            nn.ReLU(inplace=True),
+            nn.Conv2d(in_channels=64 #16
+                      , out_channels=64 #16
+                      , kernel_size=3, padding=1, stride=1),
+            nn.BatchNorm2d(64 #16
+                           ),
+            nn.ReLU(inplace=True),
+        )
+
+        self.up4 = nn.Sequential(  #Ajout d'une nouvelle couche
             nn.Conv2d(in_channels=96 #48
                       , out_channels=32 #16
                       , kernel_size=3, padding=1, stride=1),
@@ -115,7 +142,7 @@ class UnetCNN(nn.Module) :
             nn.BatchNorm2d(32 #16
                            ),
             nn.ReLU(inplace=True),
-        )
+            )
 
         self.pool = nn.MaxPool2d(2)
         self.upsample = nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False)
@@ -138,17 +165,25 @@ class UnetCNN(nn.Module) :
         x = self.pool(x)
 
         x = self.down4(x)
+        x_concatdown4 = x
+        x = self.pool(x)
+
+        x = self.down5(x)
         x = self.upsample(x)
-        x = torch.cat([x,x_concatdown3], dim=1)
+        x = torch.cat([x,x_concatdown4], dim=1)
 
         x = self.up1(x)
         x = self.upsample(x)
-        x = torch.cat([x, x_concatdown2], dim=1)
+        x = torch.cat([x, x_concatdown3], dim=1)
 
         x = self.up2(x)
         x = self.upsample(x)
-        x = torch.cat([x, x_concatdown1], dim=1)
+        x = torch.cat([x, x_concatdown2], dim=1)
 
         x = self.up3(x)
+        x = self.upsample(x)
+        x = torch.cat([x, x_concatdown1], dim=1)
+
+        x = self.up4(x)
         x = self.finalconv(x)
         return x
