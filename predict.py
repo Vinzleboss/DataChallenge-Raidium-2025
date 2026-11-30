@@ -5,7 +5,7 @@ import torch
 from tqdm import tqdm
 
 from config import TEST_IMAGES_DIR, MODEL_PATH, OUTPUTS_DIR, PREDICTION_CSV, VERIF_FIGURE, device
-from model import UnetCNN
+from model import UnetCNN, UnetCNN5
 from data import load_dataset
 
 data_test = load_dataset(TEST_IMAGES_DIR)
@@ -21,7 +21,7 @@ def predict_test(model, images, device, batch_size=16):
     return torch.cat(preds).numpy() 
 
 # --- Recharger le meilleur modèle
-model = UnetCNN().to(device)
+model = UnetCNN5().to(device)
 model.load_state_dict(torch.load(MODEL_PATH, map_location=device, weights_only=True))
 # --- Prédire les 500 images de test
 pred_test = predict_test(model, data_test, device)
