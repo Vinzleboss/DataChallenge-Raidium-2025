@@ -8,83 +8,37 @@ class UnetCNN5(nn.Module) :
         super().__init__()
 
         self.down1 = nn.Sequential(
-            nn.Conv2d(in_channels=1, out_channels=32 #16
+            nn.Conv2d(in_channels=1, out_channels=64 #16
                       , kernel_size=3, padding=1, stride=1),
-            nn.BatchNorm2d(32 #16
+            nn.BatchNorm2d(64 #16
                            ),
             nn.ReLU(inplace=True),
-            nn.Conv2d(in_channels=32 #16
-                      , out_channels=32 #16
+            nn.Conv2d(in_channels=64 #16
+                      , out_channels=64 #16
                       , kernel_size=3, padding=1, stride=1),
-            nn.BatchNorm2d(32 #16
+            nn.BatchNorm2d(64 #16
                            ),
             nn.ReLU(inplace=True)  
         )
 
         self.down2 = nn.Sequential(
-            nn.Conv2d(in_channels=32 #16
-                      , out_channels=64 #32
+            nn.Conv2d(in_channels=64 #16
+                      , out_channels=128 #32
                       , kernel_size=3, padding=1, stride=1),
-            nn.BatchNorm2d(64 #32
+            nn.BatchNorm2d(128 #32
                            ),
             nn.ReLU(inplace=True), 
-            nn.Conv2d(in_channels=64 #32
-                      , out_channels=64 #32
+            nn.Conv2d(in_channels=128 #32
+                      , out_channels=128 #32
                       , kernel_size=3, padding=1, stride=1),
-            nn.BatchNorm2d(64 #32
+            nn.BatchNorm2d(128 #32
                            ),
             nn.ReLU(inplace=True),
         )
 
         self.down3 = nn.Sequential(
-            nn.Conv2d(in_channels=64 #32
-                      , out_channels=128 #64
-                      , kernel_size=3, padding=1, stride=1),
-            nn.BatchNorm2d(128 #64
-                           ),
-            nn.ReLU(inplace=True),
-            nn.Conv2d(in_channels=128 #64
-                      , out_channels=128 #64
-                      , kernel_size=3, padding=1, stride=1),
-            nn.BatchNorm2d(128 #64
-                           ),
-            nn.ReLU(inplace=True),
-            nn.Dropout2d(0.15),
-
-        )
-
-        self.down4 = nn.Sequential(
-            nn.Conv2d(in_channels=128 #64
-                      , out_channels=256 #128
-                      , kernel_size=3, padding=1, stride=1),
-            nn.BatchNorm2d(256 #128
-                           ),
-            nn.ReLU(inplace=True),
-            nn.Conv2d(in_channels=256 #128
-                      , out_channels=256 #128
-                      , kernel_size=3, padding=1, stride=1),
-            nn.BatchNorm2d(256 #128
-                           ),
-            nn.ReLU(inplace=True),
-        )
-        
-        self.down5 = nn.Sequential(      #Ajout d'une nouvelle couche
-            nn.Conv2d(in_channels = 256,
-                      out_channels=512,
-                      kernel_size=3, padding=1, stride=1),
-            nn.BatchNorm2d(512
-                           ),
-            nn.ReLU(inplace=True),
-            nn.Conv2d(in_channels=512,
-                      out_channels=512,
-                      kernel_size=3, padding=1, stride=1),
-            nn.BatchNorm2d(512),
-            nn.ReLU(inplace=True),
-        )
-
-        self.up1 = nn.Sequential(
-            nn.Conv2d(in_channels=768 #192
-                      , out_channels = 256 #64
+            nn.Conv2d(in_channels=128 #32
+                      , out_channels=256 #64
                       , kernel_size=3, padding=1, stride=1),
             nn.BatchNorm2d(256 #64
                            ),
@@ -98,23 +52,83 @@ class UnetCNN5(nn.Module) :
 
         )
 
-        self.up2 = nn.Sequential(
-            nn.Conv2d(in_channels=384 #96
-                      , out_channels= 128 #32
-                      , kernel_size = 3, padding=1, stride=1),
-            nn.BatchNorm2d(128 #32
+        self.down4 = nn.Sequential(
+            nn.Conv2d(in_channels=256 #64
+                      , out_channels=512 #128
+                      , kernel_size=3, padding=1, stride=1),
+            nn.BatchNorm2d(512 #128
                            ),
             nn.ReLU(inplace=True),
-            nn.Conv2d(in_channels=128 #32
-                      , out_channels=128 #32
+            nn.Conv2d(in_channels=512 #128
+                      , out_channels=512 #128
                       , kernel_size=3, padding=1, stride=1),
-            nn.BatchNorm2d(128 #32
+            nn.BatchNorm2d(512 #128
+                           ),
+            nn.ReLU(inplace=True),
+        )
+        
+        self.down5 = nn.Sequential(      #Ajout d'une nouvelle couche
+            nn.Conv2d(in_channels = 512,
+                      out_channels=1024,
+                      kernel_size=3, padding=1, stride=1),
+            nn.BatchNorm2d(1024
+                           ),
+            nn.ReLU(inplace=True),
+            nn.Conv2d(in_channels=1024,
+                      out_channels=1024,
+                      kernel_size=3, padding=1, stride=1),
+            nn.BatchNorm2d(1024),
+            nn.ReLU(inplace=True),
+        )
+
+        self.up1 = nn.Sequential(
+            nn.Conv2d(in_channels=1536 #192
+                      , out_channels = 512 #64
+                      , kernel_size=3, padding=1, stride=1),
+            nn.BatchNorm2d(512 #64
+                           ),
+            nn.ReLU(inplace=True),
+            nn.Conv2d(in_channels=512 #64
+                      , out_channels=512 #64
+                      , kernel_size=3, padding=1, stride=1),
+            nn.BatchNorm2d(512 #64
+                           ),
+            nn.ReLU(inplace=True),
+
+        )
+
+        self.up2 = nn.Sequential(
+            nn.Conv2d(in_channels=768 #96
+                      , out_channels= 256 #32
+                      , kernel_size = 3, padding=1, stride=1),
+            nn.BatchNorm2d(256 #32
+                           ),
+            nn.ReLU(inplace=True),
+            nn.Conv2d(in_channels=256 #32
+                      , out_channels=256 #32
+                      , kernel_size=3, padding=1, stride=1),
+            nn.BatchNorm2d(256 #32
                            ),
             nn.ReLU(inplace=True),
 
         )
 
         self.up3 = nn.Sequential(
+            nn.Conv2d(in_channels=384 #48
+                      , out_channels=128 #16
+                      , kernel_size=3, padding=1, stride=1),
+            nn.BatchNorm2d(128 #16
+                           ),
+            nn.ReLU(inplace=True),
+            nn.Conv2d(in_channels=128 #16
+                      , out_channels=128 #16
+                      , kernel_size=3, padding=1, stride=1),
+            nn.BatchNorm2d(128 #16
+                           ),
+            nn.ReLU(inplace=True),
+        )
+
+        self.up4 = nn.Sequential(  #Ajout d'une nouvelle couche
             nn.Conv2d(in_channels=192 #48
                       , out_channels=64 #16
                       , kernel_size=3, padding=1, stride=1),
@@ -127,27 +141,12 @@ class UnetCNN5(nn.Module) :
             nn.BatchNorm2d(64 #16
                            ),
             nn.ReLU(inplace=True),
-        )
-
-        self.up4 = nn.Sequential(  #Ajout d'une nouvelle couche
-            nn.Conv2d(in_channels=96 #48
-                      , out_channels=32 #16
-                      , kernel_size=3, padding=1, stride=1),
-            nn.BatchNorm2d(32 #16
-                           ),
-            nn.ReLU(inplace=True),
-            nn.Conv2d(in_channels=32 #16
-                      , out_channels=32 #16
-                      , kernel_size=3, padding=1, stride=1),
-            nn.BatchNorm2d(32 #16
-                           ),
-            nn.ReLU(inplace=True),
             )
 
         self.pool = nn.MaxPool2d(2)
         self.upsample = nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False)
 
-        self.finalconv = nn.Conv2d(in_channels = 32 #16
+        self.finalconv = nn.Conv2d(in_channels = 64 #16
                                    , out_channels=num_classes, kernel_size=1, stride=1)
 
 
