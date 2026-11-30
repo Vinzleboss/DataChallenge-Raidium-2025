@@ -14,10 +14,10 @@ Y_TRAIN_CSV = DATA_DIR / "y_train.csv"
 ANNOTATED_LABELS_JSON = DATA_DIR / "annotated_labels.json"
 
 # --- Expérience : change ce nom avant chaque nouvel entraînement
-EXPERIMENT_NAME = "Unet_profondeur_augmentee_round2"
+EXPERIMENT_NAME = "Unet_5couches_double_candouble"
 MODEL_PATH = MODELS_DIR / f"{EXPERIMENT_NAME}.pt"
 CURVES_PATH = FIGURES_DIR / f"{EXPERIMENT_NAME}_courbes.png"
-TEACHER_PATH = MODELS_DIR/f"Unet_profondeur_augmentee.pt"
+TEACHER_PATH = MODELS_DIR/f"Model_Caneaux_doubles.pt"
 
 # --- Prédiction
 PREDICTION_CSV = OUTPUTS_DIR / f"{EXPERIMENT_NAME}_y_test_pred.csv"
