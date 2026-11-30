@@ -12,12 +12,12 @@ from torch.utils.data import DataLoader, random_split
 
 from config import (NUM_CLASSES, N_ANNOTATED, TRAIN_VAL_SPLIT, SPLIT_SEED,
                     ANNOTATED_LABELS_JSON, Y_TRAIN_CSV, TRAIN_IMAGES_DIR, device)
-from model import UnetCNN            # adapte le nom du module
+from model import UnetCNN, UnetCNN5            # adapte le nom du module
 from data import CTDataset        # adapte : là où CTDataset est défini
 from data import load_dataset        # adapte : là où load_dataset est défini
 
 CHEMINS = {
-    "ref": "/Users/vincenzo/DataChallenge_Raidium/models/Model_with_dropoutaugment_and_partial_label.pt",
+    "ref": "/Users/vincenzo/DataChallenge_Raidium/models/Unet_profondeur_augmentee.pt",
     "weighted": "/Users/vincenzo/DataChallenge_Raidium/models/Weighted_CE.pt",
 }
 N_TRAIN_EVAL = 160
@@ -75,10 +75,13 @@ if __name__ == "__main__":
     # --- évaluation ---
     res = {}
     for nom, chemin in CHEMINS.items():
-        model = UnetCNN().to(device)
+        if chemin == "/Users/vincenzo/DataChallenge_Raidium/models/Weighted_CE.pt" :
+            model = UnetCNN().to(device)
+        else :
+            model = UnetCNN5().to(device)
         model.load_state_dict(torch.load(chemin, map_location=device, weights_only=True))
         res[nom] = (dice_par_classe(model, train_loader, L, device),
-                    dice_par_classe(model, val_loader, L, device))
+            dice_par_classe(model, val_loader, L, device))
         del model
 
     print(f"\nDICE moyen — train ({N_TRAIN_EVAL} annotées, sans augmentation) vs val ({len(val_eval)})")

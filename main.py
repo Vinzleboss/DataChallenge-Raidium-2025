@@ -55,7 +55,7 @@ L_2ndphase = L
 data_train = load_dataset(TRAIN_IMAGES_DIR)
 labels_train = pd.read_csv(Y_TRAIN_CSV, index_col=0)
 masks_2ndphase = labels_train.values.T.astype(np.uint8).reshape(-1,256,256)
-model = UnetCNN().to(device)
+model = UnetCNN5().to(device)
 model.load_state_dict(torch.load(TEACHER_PATH, map_location=device, weights_only=True))
 del labels_train
 #Chargement des données que l'on va évaluer

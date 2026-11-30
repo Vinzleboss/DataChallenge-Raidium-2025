@@ -17,7 +17,7 @@ ANNOTATED_LABELS_JSON = DATA_DIR / "annotated_labels.json"
 EXPERIMENT_NAME = "Unet_profondeur_augmentee"
 MODEL_PATH = MODELS_DIR / f"{EXPERIMENT_NAME}.pt"
 CURVES_PATH = FIGURES_DIR / f"{EXPERIMENT_NAME}_courbes.png"
-TEACHER_PATH = MODELS_DIR/f"Model_Caneaux_double.pt"
+TEACHER_PATH = MODELS_DIR/f"Unet_profondeur_augmentee.pt"
 
 # --- Prédiction
 PREDICTION_CSV = OUTPUTS_DIR / f"{EXPERIMENT_NAME}_y_test_pred.csv"
